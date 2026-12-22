@@ -3,6 +3,7 @@ package badgerx_test
 import (
 	"context"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/arcgolabs/storx/badgerx"
@@ -82,8 +83,9 @@ func TestListKeysValues(t *testing.T) {
 	if err != nil {
 		t.Fatalf("key list failed: %v", err)
 	}
-	if !keyList.AnyMatch(func(_ int, key string) bool { return key == "b/1" }) {
-		t.Fatalf("expected key list to include b/1: %#v", keyList.Values())
+	listKeys := keyList.Values()
+	if !slices.Contains(listKeys, "b/1") {
+		t.Fatalf("expected key list to include b/1: %#v", listKeys)
 	}
 	valueList, err := users.ValueList(ctx, badgerx.WithPrefix[string]([]byte("a/")))
 	if err != nil {

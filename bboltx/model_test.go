@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"slices"
 	"testing"
 
 	storx "github.com/arcgolabs/storx"
@@ -536,10 +537,11 @@ func TestModelIndexQueryBuilder(t *testing.T) {
 	if err != nil {
 		t.Fatalf("many query value list failed: %v", err)
 	}
-	if valueList.Len() != 2 || !valueList.AnyMatch(func(_ int, value seqUser) bool {
+	got := valueList.Values()
+	if valueList.Len() != 2 || !slices.ContainsFunc(got, func(value seqUser) bool {
 		return value.Email == "a@example.com"
 	}) {
-		t.Fatalf("unexpected collectionx value list: %#v", valueList.Values())
+		t.Fatalf("unexpected collectionx value list: %#v", got)
 	}
 
 	page, err := orderedTeamIndex.Query(store, "team-a").Reverse().Page(ctx, "", 1)
